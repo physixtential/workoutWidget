@@ -16,7 +16,11 @@ object TimeUtils {
         if (loggedAt == null) return "Never"
         val hours = (now - loggedAt) / MS_PER_HOUR
         return if (hours < 24) {
-            if (hours == 1L) "1 hour ago" else "$hours hours ago"
+            when (hours) {
+                0L -> "Just now"
+                1L -> "1 hour ago"
+                else -> "$hours hours ago"
+            }
         } else {
             val days = hours / 24
             if (days == 1L) "1 day ago" else "$days days ago"
