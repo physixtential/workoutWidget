@@ -9,8 +9,11 @@
 /.idea/asLocalPropertiesFiles
 .DS_Store
 /build
+app/build/
 /captures
 .externalNativeBuild
 .cxx
 local.properties
 .superpowers/
+*.jks
+*.keystore
