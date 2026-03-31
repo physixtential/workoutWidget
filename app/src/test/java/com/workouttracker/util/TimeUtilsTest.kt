@@ -43,6 +43,11 @@ class TimeUtilsTest {
         assertEquals("Never", TimeUtils.formatApp(null, now))
     }
 
+    @Test fun `app less than 1 hour ago returns Just now`() {
+        val loggedAt = now - 30 * 60 * 1000L  // 30 minutes ago
+        assertEquals("Just now", TimeUtils.formatApp(loggedAt, now))
+    }
+
     @Test fun `app 1 hour ago returns 1 hour ago`() {
         val loggedAt = now - 1 * 3_600_000L
         assertEquals("1 hour ago", TimeUtils.formatApp(loggedAt, now))
@@ -53,6 +58,11 @@ class TimeUtilsTest {
         assertEquals("3 hours ago", TimeUtils.formatApp(loggedAt, now))
     }
 
+    @Test fun `app exactly 24 hours ago returns 1 day ago`() {
+        val loggedAt = now - 24 * 3_600_000L
+        assertEquals("1 day ago", TimeUtils.formatApp(loggedAt, now))
+    }
+
     @Test fun `app 25 hours ago returns 1 day ago`() {
         val loggedAt = now - 25 * 3_600_000L
         assertEquals("1 day ago", TimeUtils.formatApp(loggedAt, now))
@@ -61,15 +71,5 @@ class TimeUtilsTest {
     @Test fun `app 48 hours ago returns 2 days ago`() {
         val loggedAt = now - 48 * 3_600_000L
         assertEquals("2 days ago", TimeUtils.formatApp(loggedAt, now))
-    }
-
-    @Test fun `app less than 1 hour ago returns Just now`() {
-        val loggedAt = now - 30 * 60 * 1000L  // 30 minutes ago
-        assertEquals("Just now", TimeUtils.formatApp(loggedAt, now))
-    }
-
-    @Test fun `app exactly 24 hours ago returns 1 day ago`() {
-        val loggedAt = now - 24 * 3_600_000L
-        assertEquals("1 day ago", TimeUtils.formatApp(loggedAt, now))
     }
 }

@@ -12,7 +12,6 @@ import androidx.glance.appwidget.GlanceId
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
 import androidx.glance.layout.*
 import androidx.glance.material3.GlanceTheme
 import androidx.glance.text.Text

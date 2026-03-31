@@ -11,7 +11,7 @@ object TimeUtils {
         return if (hours < 100) "${hours}h" else "${hours / 24}d"
     }
 
-    /** Long format for app row: "Never", "3 hours ago", "2 days ago" */
+    /** Long format for app row: "Never", "Just now", "3 hours ago", "2 days ago" */
     fun formatApp(loggedAt: Long?, now: Long = System.currentTimeMillis()): String {
         if (loggedAt == null) return "Never"
         val hours = (now - loggedAt) / MS_PER_HOUR
