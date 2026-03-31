@@ -8,6 +8,7 @@ import com.workouttracker.WORKOUT_TYPES
 import com.workouttracker.data.WorkoutDao
 import com.workouttracker.data.WorkoutDatabase
 import com.workouttracker.data.WorkoutLog
+import androidx.glance.appwidget.updateAll
 import com.workouttracker.widget.WorkoutWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
