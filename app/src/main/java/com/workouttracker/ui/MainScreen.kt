@@ -6,19 +6,26 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.workouttracker.util.TimeUtils
+import kotlinx.coroutines.delay
 
 @Composable
 fun MainScreen(viewModel: MainViewModel = viewModel()) {
     val workouts by viewModel.workouts.collectAsState()
-    val now = System.currentTimeMillis()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var undoingTypes by remember { mutableStateOf(emptySet<String>()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30 * 60 * 1000L)  // refresh display every 30 minutes
+            now = System.currentTimeMillis()
+        }
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Workout Tracker") }) }
@@ -31,12 +38,17 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            items(workouts) { item ->
+            items(workouts, key = { it.name }) { item ->
                 WorkoutRow(
                     name = item.name,
                     lastDone = TimeUtils.formatApp(item.lastLog?.loggedAt, now),
-                    canUndo = item.lastLog != null,
-                    onUndo = { viewModel.undoLast(item.name) }
+                    canUndo = item.lastLog != null && item.name !in undoingTypes,
+                    onUndo = {
+                        undoingTypes = undoingTypes + item.name
+                        viewModel.undoLast(item.name) {
+                            undoingTypes = undoingTypes - item.name
+                        }
+                    }
                 )
             }
         }

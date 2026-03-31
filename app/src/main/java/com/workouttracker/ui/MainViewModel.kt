@@ -35,10 +35,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             initialValue = WORKOUT_TYPES.map { WorkoutItem(it, null) }
         )
 
-    fun undoLast(workoutType: String) {
+    fun undoLast(workoutType: String, onComplete: () -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
             dao.deleteLastEntry(workoutType)
             WorkoutWidget().updateAll(context)
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                onComplete()
+            }
         }
     }
 }
