@@ -16,10 +16,12 @@ class LogWorkoutAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val workoutType = parameters[workoutTypeKey] ?: return
+        val loggedAt = System.currentTimeMillis()
         WorkoutDatabase.getInstance(context).workoutDao().insert(
-            WorkoutLog(workoutType = workoutType, loggedAt = System.currentTimeMillis())
+            WorkoutLog(workoutType = workoutType, loggedAt = loggedAt)
         )
         WorkoutWidget().updateAll(context)
+        WorkoutWidgetReceiver.scheduleNextUpdate(context, loggedAt)
     }
 
     companion object {

@@ -13,8 +13,28 @@ class TimeUtilsTest {
         assertEquals("—", TimeUtils.formatWidget(null, now))
     }
 
-    @Test fun `widget just tapped returns 0h`() {
-        assertEquals("0h", TimeUtils.formatWidget(now, now))
+    @Test fun `widget just tapped returns 0s`() {
+        assertEquals("0s", TimeUtils.formatWidget(now, now))
+    }
+
+    @Test fun `widget 45 seconds ago returns 45s`() {
+        assertEquals("45s", TimeUtils.formatWidget(now - 45_000L, now))
+    }
+
+    @Test fun `widget 59 seconds ago returns 59s`() {
+        assertEquals("59s", TimeUtils.formatWidget(now - 59_000L, now))
+    }
+
+    @Test fun `widget 60 seconds ago returns 1m`() {
+        assertEquals("1m", TimeUtils.formatWidget(now - 60_000L, now))
+    }
+
+    @Test fun `widget 90 seconds ago returns 1m`() {
+        assertEquals("1m", TimeUtils.formatWidget(now - 90_000L, now))
+    }
+
+    @Test fun `widget 3599 seconds ago returns 59m`() {
+        assertEquals("59m", TimeUtils.formatWidget(now - 3_599_000L, now))
     }
 
     @Test fun `widget 48 hours ago returns 48h`() {

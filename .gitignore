@@ -10,6 +10,8 @@
 .DS_Store
 /build
 app/build/
+shared/build/
+androidApp/build/
 /captures
 .externalNativeBuild
 .cxx
@@ -17,3 +19,8 @@ local.properties
 .superpowers/
 *.jks
 *.keystore
+
+# Xcode
+iosApp/*.xcworkspace/
+iosApp/*.xcodeproj/
+iosApp/Pods/

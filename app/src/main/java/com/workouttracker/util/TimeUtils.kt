@@ -4,11 +4,16 @@ object TimeUtils {
 
     private const val MS_PER_HOUR = 3_600_000L
 
-    /** Short format for widget cell: "0h", "48h", "4d", "—" */
+    /** Short format for widget cell: "0s", "45s", "5m", "3h", "4d", "—" */
     fun formatWidget(loggedAt: Long?, now: Long = System.currentTimeMillis()): String {
         if (loggedAt == null) return "—"
-        val hours = (now - loggedAt) / MS_PER_HOUR
-        return if (hours < 100) "${hours}h" else "${hours / 24}d"
+        val seconds = (now - loggedAt) / 1_000L
+        return when {
+            seconds < 60 -> "${seconds}s"
+            seconds < 3_600 -> "${seconds / 60}m"
+            seconds < 100 * 3_600 -> "${seconds / 3_600}h"
+            else -> "${seconds / 86_400}d"
+        }
     }
 
     /** Long format for app row: "Never", "Just now", "3 hours ago", "2 days ago" */
