@@ -25,3 +25,9 @@ sh tools/on_device.sh         # tests on a connected phone or emulator. Sets asi
 - A Glance row or column shows ten children at most and drops the rest without a word. Gaps are padding for that reason.
 - No permissions, no exact alarms, no notifications.
 - Writing: plain words, no em dashes.
+
+## Wrapping up
+
+When the owner says "wrap up", and at the end of a longer stretch of work: bring `STATUS.md` up to date, commit and push to a branch.
+Then update this project's record in the owner's private Claude artifact "Project hub", document `projects/workout-widget`: `next`, `state`,
+`updated` (the date) and one line in `log`. Say so if you cannot reach it.
