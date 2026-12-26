@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout tracker</title>
+<meta name="claude:search" content="Workout Tracker, an Android home screen widget with six workouts. One tap logs a workout, the cell shows how long it has rested, and the top line says which one is next. This page has a working copy of the widget to try, pictures of the app and how to install version 2.0.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fbfdff, #0e1518);
+  --ink: light-dark(#0f1d25, #dfe8ed);
+  --soft: light-dark(#4d5f69, #9eb0ba);
+  --line: light-dark(#cfdce4, #2c3b43);
+  --bold: light-dark(#00668b, #76d1ff);
+  --onbold: light-dark(#fff, #0b2836);
+  --wall: light-dark(#8fb4c6, #14252d);
+  --w: light-dark(#e0f3ff, #20333d);
+  --ready: light-dark(#c1e8ff, #004c69); --onready: light-dark(#001e2c, #c1e8ff);
+  --rest: light-dark(#dce3e9, #40484d); --onrest: light-dark(#40484d, #c0c7cd);
+  --over: light-dark(#e6deff, #484264); --onover: light-dark(#1d1736, #e6deff);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.5 Roboto, system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+h1, h2 { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 800; line-height: .95; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(56px, 13vw, 116px); }
+h2 { font-size: 38px; margin-bottom: 14px; }
+p { margin: 0 0 12px; max-width: 62ch; }
+header p { font-size: 19px; margin-top: 14px; }
+a { color: var(--bold); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--bold); outline-offset: 2px; }
+section { margin-top: 56px; }
+
+.home { background: var(--wall); border-radius: 26px; padding: 18px 16px 20px; margin-top: 28px; }
+.clock { font-weight: 500; font-size: 16px; color: light-dark(#0b2230, #dfe8ed); margin: 0 6px 14px; display: flex; justify-content: space-between; }
+.widget { background: var(--w); border-radius: 20px; padding: 14px; max-width: 520px; margin: 0 auto; }
+.next { font-weight: 500; font-size: 18px; margin: 2px 6px 12px; min-height: 1.5em; }
+.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cells button { border: 0; border-radius: 10px; min-height: 92px; padding: 6px 2px; cursor: pointer; font: 400 16px/1.25 Roboto, sans-serif; background: var(--rest); color: var(--onrest); }
+.cells b { display: block; font-size: 27px; font-weight: 700; }
+.cells .READY { background: var(--ready); color: var(--onready); }
+.cells .OVERDUE { background: var(--over); color: var(--onover); }
+.cells .JUST { background: var(--bold); color: var(--onbold); }
+.time { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.time button { font: 500 16px/1 Roboto, sans-serif; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--page); color: var(--ink); cursor: pointer; }
+.say { color: var(--soft); font-size: 16px; margin-top: 12px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0; margin: 14px 0 0; list-style: none; font-size: 16px; }
+.key i { display: inline-block; width: 15px; height: 15px; border-radius: 4px; margin-right: 7px; vertical-align: -2px; border: 1px solid var(--line); }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; max-width: 66ch; }
+.steps li::before { content: counter(s); font: 800 38px/1 "Big Shoulders Display", Impact, sans-serif; color: var(--bold); }
+.note { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
+.shots { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.pair { display: flex; gap: 20px; }
+.pair img { flex: 1 1 0; min-width: 0; height: auto; border-radius: 22px; border: 1px solid var(--line); display: block; }
+.shots ul { margin: 0; padding-left: 20px; }
+.shots li { margin-bottom: 10px; }
+@media (max-width: 760px) { .shots { grid-template-columns: minmax(0, 1fr); } .pair { overflow-x: auto; padding-bottom: 6px; } .pair img { flex: none; width: min(80%, 330px); } }
+@media (max-width: 600px) { main { padding: 22px 16px 48px; } .home { margin-inline: -6px; padding: 14px 10px 16px; } .widget { padding: 10px; } .cells { gap: 6px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Workout tracker</h1>
+  <p>Six workouts on your home screen. Tap one when you are done. Each shows how long it has rested, and the top line says which one is next.</p>
+</header>
+
+<div class="home">
+  <div class="clock"><span id="clock"></span><span>try it</span></div>
+  <div class="widget">
+    <div class="next" id="next" aria-live="polite"></div>
+    <div class="cells" id="cells"></div>
+  </div>
+</div>
+<div class="time" id="time"></div>
+<p class="say">This copy follows the same rules as the one on the phone and saves nothing. On Android 12 and later the real widget takes its colours from your wallpaper.</p>
+<ul class="key">
+  <li><i style="background:var(--rest)"></i>resting: under 48 hours, cardio 24</li>
+  <li><i style="background:var(--ready)"></i>rested</li>
+  <li><i style="background:var(--over)"></i>overdue: a week or more</li>
+  <li><i style="background:var(--bold)"></i>just logged: tap again within ten minutes to undo</li>
+</ul>
+
+<section>
+  <h2>Install version 2.0</h2>
+  <ol class="steps">
+    <li><span>Merge the branch <b>claude/next-2027</b> into <b>master</b> in <a href="https://github.com/physixtential/workoutWidget">the repository</a>. GitHub then builds the app. You can also ask Claude to do it.</span></li>
+    <li><span>A few minutes later, open <a href="https://github.com/physixtential/workoutWidget/releases/tag/latest">the latest build</a> on the phone and tap WorkoutTracker.apk.</span></li>
+    <li><span>Open the app and tap "Put the widget on the home screen".</span></li>
+  </ol>
+  <p class="note">If the March version is on your phone and you want to keep its logs, install from the PC that installed it, with the phone on USB: <b>./gradlew installDebug</b>. Android only updates an app signed with the same key, and that key is on that PC.</p>
+</section>
+
+<section>
+  <h2>In the app</h2>
+  <div class="shots">
+    <div class="pair" tabindex="0" role="group" aria-label="Pictures of the app">
+    <img src="app-day.webp" width="720" height="1600" loading="lazy" alt="The app by day: next is Shoulders, then the six workouts with Log and Earlier, and a table of the last eight weeks">
+    <img src="app-night.webp" width="720" height="1600" loading="lazy" alt="The same screen at night">
+    </div>
+    <ul>
+      <li>Log a workout you forgot, with the day and time it happened.</li>
+      <li>See the last eight weeks and how often you usually do each one.</li>
+      <li>Delete any entry, and undo that too.</li>
+      <li>Save a copy as a table any spreadsheet opens, and load it back without doubling anything.</li>
+      <li>No permissions, no internet, no notifications.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>What was wrong before</h2>
+  <p>The April rewrite for Android and iPhone kept the logs in memory only, so every restart lost them, and taps on the widget went into a list nothing read. Version 2 is built on the March app, which did save. The April code is kept in the repository's legacy folder.</p>
+  <p>Checked with 34 tests of the rules and the storage, and 3 on a virtual Android 14 phone that put the widget on its home screen and tap it. Not yet tried on a phone in the hand, and there is no iPhone version.</p>
+</section>
+</main>
+<script>
+{
+// The same rules as core/Rest.kt and core/TimeUtils.kt.
+const TYPES = ["Chest", "Back", "Legs", "Arms", "Shoulders", "Cardio"], MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const START = new Date(2026, 11, 28, 18, 5).getTime();
+const first = () => ({ Chest: START - 3 * DAY, Back: START - 5 * DAY, Legs: START - 53 * HOUR, Arms: START - 25 * HOUR, Shoulders: START - 7 * DAY, Cardio: START - 4 * HOUR });
+let now = START, last = first(), before = {};
+const rest = (t) => {
+  const at = last[t]; if (at == null) return "NEVER";
+  const ago = now - at;
+  return ago < 10 * MIN ? "JUST" : ago < (t === "Cardio" ? 24 : 48) * HOUR ? "RESTING" : ago < 7 * DAY ? "READY" : "OVERDUE";
+};
+const short = (t) => { const ago = now - last[t]; return last[t] == null ? "never" : ago < 10 * MIN ? "Undo" : ago < HOUR ? "<1h" : ago < 100 * HOUR ? Math.floor(ago / HOUR) + "h" : Math.floor(ago / DAY) + "d"; };
+const long = (t) => { const ago = now - last[t], n = (c, u) => `${c} ${u}${c === 1 ? "" : "s"} ago`; return ago < DAY ? n(Math.floor(ago / HOUR), "hour") : n(Math.floor(ago / DAY), "day"); };
+const el = (id) => document.getElementById(id);
+const cells = TYPES.map(t => {
+  const b = document.createElement("button"); b.type = "button";
+  b.onclick = () => {
+    if (rest(t) === "JUST") { if (before[t] == null) delete last[t]; else last[t] = before[t]; }
+    else { before[t] = last[t]; last[t] = now; }
+    show();
+  };
+  el("cells").append(b); return b;
+});
+function show() {
+  el("clock").textContent = new Date(now).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" });
+  TYPES.forEach((t, i) => {
+    const b = cells[i], big = document.createElement("b"); big.textContent = short(t);
+    b.className = rest(t); b.replaceChildren(big, t);
+    b.setAttribute("aria-label", rest(t) === "JUST" ? `Undo ${t}` : `Log ${t}, now at ${short(t)}`);
+  });
+  const next = Object.keys(last).length ? TYPES.filter(t => ["NEVER", "READY", "OVERDUE"].includes(rest(t))).sort((a, b) => (last[a] ?? -1) - (last[b] ?? -1))[0] : null;
+  el("next").textContent = !next ? "Tap a workout when you are done" : last[next] == null ? `Next: ${next}, not done yet` : `Next: ${next}, ${long(next)}`;
+}
+for (const [label, act] of [["10 minutes later", () => now += 10 * MIN], ["A day later", () => now += DAY], ["As new", () => { last = {}; before = {}; now = START; }], ["Start again", () => { last = first(); before = {}; now = START; }]]) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = () => { act(); show(); }; el("time").append(b);
+}
+show();
+}
+</script>
+</body>
+</html>

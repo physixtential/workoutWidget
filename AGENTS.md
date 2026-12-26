@@ -24,6 +24,7 @@ sh tools/on_device.sh         # tests on a connected phone or emulator. Sets asi
 - `core/` must not use Android, so that an iPhone version can use it.
 - A Glance row or column shows ten children at most and drops the rest without a word. Gaps are padding for that reason.
 - No permissions, no exact alarms, no notifications.
+- `page/index.html` holds a small copy of the rules in `core/` for people to try. Change both. It is the artifact named under `live:` in `STATUS.md`.
 - Writing: plain words, no em dashes.
 
 ## Wrapping up
