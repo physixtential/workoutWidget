@@ -26,7 +26,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.regex.Pattern
@@ -38,6 +41,15 @@ class OnDeviceTest {
     private val app: Context = ApplicationProvider.getApplicationContext()
     private val store = Store(app)
     private val wait = 30_000L
+
+    /** What was on the screen when a step failed: a picture, and the list of everything Android says is there. */
+    @get:Rule val watch = object : TestWatcher() {
+        override fun failed(e: Throwable?, description: Description) {
+            val folder = app.getExternalFilesDir(null)
+            device.takeScreenshot(File(folder, "failed-${description.methodName}.png"))
+            device.dumpWindowHierarchy(File(folder, "failed-${description.methodName}.xml"))
+        }
+    }
 
     private lateinit var before: List<WorkoutLog>
 
