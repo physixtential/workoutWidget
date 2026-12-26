@@ -9,25 +9,17 @@ import kotlinx.coroutines.flow.Flow
 interface WorkoutDao {
 
     @Insert
-    suspend fun insert(log: WorkoutLog)
+    suspend fun insert(log: WorkoutLog): Long
 
-    // Returns all logs newest-first; used by the ViewModel to derive last-per-type
-    @Query("SELECT * FROM workout_log ORDER BY loggedAt DESC")
+    @Insert
+    suspend fun insertAll(logs: List<WorkoutLog>)
+
+    @Query("SELECT * FROM workout_log ORDER BY loggedAt DESC, id DESC")
     fun observeAllLogs(): Flow<List<WorkoutLog>>
 
-    // Used by the widget (suspend, not Flow — widget queries on each update)
-    @Query("SELECT * FROM workout_log WHERE workoutType = :type ORDER BY loggedAt DESC LIMIT 1")
-    suspend fun getLastLog(type: String): WorkoutLog?
+    @Query("SELECT * FROM workout_log ORDER BY loggedAt DESC, id DESC")
+    suspend fun allLogs(): List<WorkoutLog>
 
-    // Undo: deletes the single most recent entry for this workout type
-    @Query("""
-        DELETE FROM workout_log
-        WHERE id = (
-            SELECT id FROM workout_log
-            WHERE workoutType = :type
-            ORDER BY loggedAt DESC
-            LIMIT 1
-        )
-    """)
-    suspend fun deleteLastEntry(type: String)
+    @Query("DELETE FROM workout_log WHERE id = :id")
+    suspend fun delete(id: Long)
 }

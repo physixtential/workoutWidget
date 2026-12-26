@@ -1,6 +1,8 @@
-package com.workouttracker.util
+package com.workouttracker.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimeUtilsTest {
@@ -9,32 +11,19 @@ class TimeUtilsTest {
 
     // --- formatWidget ---
 
-    @Test fun `widget never logged returns dash`() {
-        assertEquals("—", TimeUtils.formatWidget(null, now))
+    @Test fun `widget never logged says so`() {
+        assertEquals("never", TimeUtils.formatWidget(null, now))
     }
 
-    @Test fun `widget just tapped returns 0s`() {
-        assertEquals("0s", TimeUtils.formatWidget(now, now))
+    @Test fun `widget just tapped returns now`() {
+        assertEquals("now", TimeUtils.formatWidget(now, now))
+        assertEquals("now", TimeUtils.formatWidget(now - 599_000L, now))
     }
 
-    @Test fun `widget 45 seconds ago returns 45s`() {
-        assertEquals("45s", TimeUtils.formatWidget(now - 45_000L, now))
-    }
-
-    @Test fun `widget 59 seconds ago returns 59s`() {
-        assertEquals("59s", TimeUtils.formatWidget(now - 59_000L, now))
-    }
-
-    @Test fun `widget 60 seconds ago returns 1m`() {
-        assertEquals("1m", TimeUtils.formatWidget(now - 60_000L, now))
-    }
-
-    @Test fun `widget 90 seconds ago returns 1m`() {
-        assertEquals("1m", TimeUtils.formatWidget(now - 90_000L, now))
-    }
-
-    @Test fun `widget 3599 seconds ago returns 59m`() {
-        assertEquals("59m", TimeUtils.formatWidget(now - 3_599_000L, now))
+    @Test fun `widget within the hour returns less than 1h`() {
+        assertEquals("<1h", TimeUtils.formatWidget(now - 600_000L, now))
+        assertEquals("<1h", TimeUtils.formatWidget(now - 3_599_000L, now))
+        assertEquals("1h", TimeUtils.formatWidget(now - 3_600_000L, now))
     }
 
     @Test fun `widget 48 hours ago returns 48h`() {
@@ -63,9 +52,12 @@ class TimeUtilsTest {
         assertEquals("Never", TimeUtils.formatApp(null, now))
     }
 
-    @Test fun `app less than 1 hour ago returns Just now`() {
-        val loggedAt = now - 30 * 60 * 1000L  // 30 minutes ago
-        assertEquals("Just now", TimeUtils.formatApp(loggedAt, now))
+    @Test fun `app within ten minutes returns Just now`() {
+        assertEquals("Just now", TimeUtils.formatApp(now - 9 * 60_000L, now))
+    }
+
+    @Test fun `app 35 minutes ago counts minutes`() {
+        assertEquals("35 minutes ago", TimeUtils.formatApp(now - 35 * 60_000L, now))
     }
 
     @Test fun `app 1 hour ago returns 1 hour ago`() {
@@ -91,5 +83,17 @@ class TimeUtilsTest {
     @Test fun `app 48 hours ago returns 2 days ago`() {
         val loggedAt = now - 48 * 3_600_000L
         assertEquals("2 days ago", TimeUtils.formatApp(loggedAt, now))
+    }
+
+    // --- nextChange ---
+
+    @Test fun `the text stays the same until nextChange and differs there`() {
+        for (ago in listOf(0L, 5 * 60_000L, 600_000L, 3_000_000L, 3_600_000L, 40 * 3_600_000L + 7, 99 * 3_600_000L + 1, 100 * 3_600_000L, 200 * 3_600_000L)) {
+            val at = now - ago
+            val next = TimeUtils.nextChange(at, now)
+            assertTrue(next > now)
+            assertEquals(TimeUtils.formatWidget(at, now), TimeUtils.formatWidget(at, next - 1))
+            if (ago < 99 * 3_600_000L || ago >= 100 * 3_600_000L) assertNotEquals(TimeUtils.formatWidget(at, now), TimeUtils.formatWidget(at, next))
+        }
     }
 }

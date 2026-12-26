@@ -10,8 +10,7 @@
 .DS_Store
 /build
 app/build/
-shared/build/
-androidApp/build/
+.kotlin
 /captures
 .externalNativeBuild
 .cxx
@@ -19,8 +18,6 @@ local.properties
 .superpowers/
 *.jks
 *.keystore
+# Only signs the builds GitHub makes, with the public debug password. Nothing secret.
+!app/ci.keystore
 
-# Xcode
-iosApp/*.xcworkspace/
-iosApp/*.xcodeproj/
-iosApp/Pods/

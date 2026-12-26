@@ -1,51 +1,26 @@
-# AGENTS.md
+# Notes for whoever works on this
 
-## Build & Test Commands
+Start with `STATUS.md`, then `README.md`.
 
-### Android
+## Commands
+
 ```bash
-./gradlew assembleDebug   # Build debug APK
-./gradlew installDebug    # Build + install on device
-./gradlew test            # Run unit tests
+./gradlew testDebugUnitTest   # tests, and pictures of every screen in app/build/pictures: look at them after changing the look
+./gradlew lintDebug
+./gradlew assembleDebug       # APK
+./gradlew installDebug        # build and install on a connected phone
 ```
 
-### iOS (requires XcodeGen)
-```bash
-cd iosApp
-xcodegen generate
-xcodebuild -workspace iosApp.xcworkspace -scheme iosApp -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 15' build
-```
+## Rules
 
-## Key Conventions
-
-- **Widget refresh:** Any DB modification must call `WorkoutWidget().updateAll(context)` to update the home screen widget (Android)
-- **Threading:** All database operations run on `Dispatchers.IO` via coroutines
-- **Time values:** Use `System.currentTimeMillis()` for logging, `TimeUtils` for all display formatting
-- **Workout types:** Fixed list in `Constants.kt` — do not make user-configurable
-
-## Architecture (Cross-Platform)
-
-- `shared/` — Kotlin Multiplatform module
-  - `src/commonMain/` — Cross-platform code (UI, business logic, data models)
-  - `src/androidMain/` — Android-specific implementations
-  - `src/iosMain/` — iOS-specific implementations
-- `androidApp/` — Android application (Compose + Glance widget)
-- `iosApp/` — iOS application (Compose Multiplatform + SwiftUI WidgetKit)
-
-## SDK Requirements
-
-- **Android:** Min SDK 26, Target/Compile SDK 35
-- **iOS:** Minimum iOS 15.0
-
-## Dependencies
-
-### Shared (Cross-Platform)
-- Compose Multiplatform 1.7.0-beta03
-- Kotlin Coroutines 1.8.1
-- SQLDelight 2.0.1
-
-### Android Only
-- Jetpack Glance 1.1.0 (widget)
-
-### iOS Only
-- SwiftUI WidgetKit (native)
+- **Saving:** every change to the database goes through `data/Store.kt`. It redraws the widget (`WorkoutWidget.redraw`, which calls
+  `WorkoutWidget().updateAll(context)`) and plans the next redraw. Never write through the DAO from anywhere else.
+- **Threads:** all database work runs on `Dispatchers.IO`.
+- **Time:** log with `System.currentTimeMillis()`; every elapsed time on screen comes from `core/TimeUtils.kt`.
+- **Workout types** are a fixed list in `Constants.kt`. Do not make them configurable.
+- **All logs live in the Room database.** The table and version 1 are the March ones, so old logs open. Changing the table needs a migration and a test.
+- **ViewModels** give the screens a `StateFlow`.
+- `core/` must not use Android, so that an iPhone version can use it.
+- A Glance row or column shows ten children at most and drops the rest without a word. Gaps are padding for that reason.
+- No permissions, no exact alarms, no notifications.
+- Writing: plain words, no em dashes.
