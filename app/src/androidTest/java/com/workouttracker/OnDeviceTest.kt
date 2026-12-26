@@ -107,10 +107,16 @@ class OnDeviceTest {
             picture("6-asked")
             assertNotNull("the home screen asks", add)
             add.click()
+            Thread.sleep(3000)
         }
         device.pressHome()
-        assertTrue("the widget is on the home screen", device.wait(Until.hasObject(By.text("Chest")), wait))
+        for (page in 1..4) {                                                 // the home screen picks the page
+            if (device.wait(Until.hasObject(By.text("Chest")), 8_000)) break
+            picture("7-home-screen-page-$page-without")
+            device.swipe(device.displayWidth * 9 / 10, device.displayHeight / 2, device.displayWidth / 10, device.displayHeight / 2, 20)
+        }
         picture("7-home-screen")
+        assertTrue("the widget is on the home screen", device.hasObject(By.text("Chest")))
         device.findObject(By.text("Chest")).click()
         assertTrue(device.wait(Until.hasObject(By.text("Undo")), wait))
         assertEquals("Chest", runBlocking { store.all() }.newest().values.single().workoutType)
