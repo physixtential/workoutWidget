@@ -3,7 +3,7 @@
 An Android home screen widget with six workouts. Tap one when you are done. Each cell shows how long that workout has rested, and the top line says which
 one is next.
 
-![The widget](docs/widget.png)
+![Left: on the home screen of an Android 14 phone, just after a tap on Chest. Right: after a few weeks of use](docs/widget.png)
 
 - **One tap logs.** For the next ten minutes that cell says Undo, and a tap takes the log back. A double tap no longer logs twice.
 - **Colour says what to train.** Grey is resting (48 hours, cardio 24), filled is rested, the second colour is overdue (a week or more). The colours are
@@ -41,8 +41,12 @@ copy) and uses nothing from Android.
 
 ```
 ./gradlew testDebugUnitTest      34 tests, and a picture of every screen in app/build/pictures/
+sh tools/on_device.sh            3 tests on a connected phone or emulator, with pictures in device-pictures/
 ./gradlew assembleDebug          the APK, in app/build/outputs/apk/debug/
 ```
+
+GitHub runs all of them on every push. The device tests use a virtual Android 14 phone: they put the widget on its home screen through the app's menu, tap a
+cell, check that the workout was saved, and take it back.
 
 | Where | What |
 |---|---|
@@ -52,4 +56,4 @@ copy) and uses nothing from Android.
 | `widget/` | the widget, its tap, and the alarm for the next redraw |
 | `ui/` | the app |
 
-The pictures on this page are drawn by the tests. A phone also rounds the corners.
+Careful with `on_device.sh` on your own phone: it starts by emptying the app's list. Save a copy first.

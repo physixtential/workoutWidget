@@ -7,8 +7,8 @@ next: Merge claude/next-2027 into master, then install WorkoutTracker.apk from t
 ---
 # Status
 
-**Where it stands.** Version 2.0, built on the March app after the April rewrite turned out not to save anything. The rules, the storage, the tap, undo, the
-saved copy and every screen are tested on a computer that imitates Android.
+**Where it stands.** Version 2.0, built on the March app after the April rewrite turned out not to save anything. On every push GitHub tests the rules, the
+storage, undo and the saved copy, then puts the widget on the home screen of a virtual Android 14 phone and taps it. Not tried on a phone in the hand yet.
 
 **Next**
 1. Merge `claude/next-2027` into `master`. GitHub then builds the APK and puts it on the release page.
