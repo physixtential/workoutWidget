@@ -56,4 +56,5 @@ cell, check that the workout was saved, and take it back.
 | `widget/` | the widget, its tap, and the alarm for the next redraw |
 | `ui/` | the app |
 
-Careful with `on_device.sh` on your own phone: it starts by emptying the app's list. Save a copy first.
+`on_device.sh` sets aside the workouts on the phone and puts them back at the end. If it is cut off halfway they are lost, so save a copy first on your own
+phone.

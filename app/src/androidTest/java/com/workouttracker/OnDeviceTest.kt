@@ -16,10 +16,12 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.workouttracker.data.Store
+import com.workouttracker.data.WorkoutLog
 import com.workouttracker.data.newest
 import com.workouttracker.ui.MainActivity
 import com.workouttracker.widget.WorkoutWidgetReceiver
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -37,7 +39,18 @@ class OnDeviceTest {
     private val store = Store(app)
     private val wait = 30_000L
 
-    @Before fun empty() = runBlocking { store.all().forEach { store.delete(it.id) } }
+    private lateinit var before: List<WorkoutLog>
+
+    /** What is on the phone already is set aside during a test and put back after it. */
+    @Before fun setAside() = runBlocking {
+        before = store.all()
+        before.forEach { store.delete(it.id) }
+    }
+
+    @After fun putBack() = runBlocking {
+        store.all().forEach { store.delete(it.id) }
+        before.forEach { store.restore(it) }
+    }
 
     private fun picture(name: String) {
         Thread.sleep(1500)

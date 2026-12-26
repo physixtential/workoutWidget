@@ -9,7 +9,7 @@ Start with `STATUS.md`, then `README.md`.
 ./gradlew lintDebug
 ./gradlew assembleDebug       # APK
 ./gradlew installDebug        # build and install on a connected phone
-sh tools/on_device.sh         # tests on a connected phone or emulator. Empties the list of workouts on it
+sh tools/on_device.sh         # tests on a connected phone or emulator. Sets aside the workouts on it and puts them back
 ```
 
 ## Rules
