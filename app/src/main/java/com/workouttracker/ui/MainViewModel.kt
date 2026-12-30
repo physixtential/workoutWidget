@@ -1,48 +1,51 @@
 package com.workouttracker.ui
 
 import android.app.Application
-import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.workouttracker.WORKOUT_TYPES
-import com.workouttracker.data.WorkoutDao
-import com.workouttracker.data.WorkoutDatabase
+import com.workouttracker.data.Store
 import com.workouttracker.data.WorkoutLog
-import androidx.glance.appwidget.updateAll
-import com.workouttracker.widget.WorkoutWidget
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-data class WorkoutItem(
-    val name: String,
-    val lastLog: WorkoutLog?
-)
+import kotlinx.coroutines.withContext
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao: WorkoutDao = WorkoutDatabase.getInstance(application).workoutDao()
-    private val context: Context get() = getApplication()
+    private val store = Store(application)
 
-    val workouts: StateFlow<List<WorkoutItem>> = dao.observeAllLogs()
-        .map { logs ->
-            // logs are newest-first; groupBy preserves order so first() is most recent
-            val logMap = logs.groupBy { it.workoutType }.mapValues { it.value.first() }
-            WORKOUT_TYPES.map { type -> WorkoutItem(name = type, lastLog = logMap[type]) }
+    /** Newest first, or null while the first read is under way. */
+    val logs: StateFlow<List<WorkoutLog>?> = store.logs.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun log(type: String, at: Long, then: (WorkoutLog) -> Unit) = viewModelScope.launch { then(WorkoutLog(store.log(type, at), type, at)) }
+
+    fun delete(log: WorkoutLog) = viewModelScope.launch { store.delete(log.id) }
+
+    fun restore(log: WorkoutLog) = viewModelScope.launch { store.restore(log) }
+
+    fun save(to: Uri, say: (String) -> Unit) = viewModelScope.launch {
+        val text = store.backup()
+        val done = runCatching {
+            withContext(Dispatchers.IO) { getApplication<Application>().contentResolver.openOutputStream(to, "wt")!!.use { it.write(text.toByteArray()) } }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = WORKOUT_TYPES.map { WorkoutItem(it, null) }
+        say(if (done.isSuccess) "Saved ${text.lines().count { it.isNotBlank() } - 1} workouts" else "Could not write that file")
+    }
+
+    fun load(from: Uri, say: (String) -> Unit) = viewModelScope.launch {
+        val text = runCatching {
+            withContext(Dispatchers.IO) { getApplication<Application>().contentResolver.openInputStream(from)!!.use { it.readBytes().decodeToString() } }
+        }.getOrNull()
+        if (text == null) return@launch say("Could not read that file")
+        val read = store.load(text)
+        say(
+            buildList {
+                add("${read.new.size} workouts added")
+                if (read.already > 0) add("${read.already} were already here")
+                if (read.unreadable > 0) add("${read.unreadable} lines not understood")
+            }.joinToString(", ")
         )
-
-    fun undoLast(workoutType: String, onComplete: () -> Unit = {}) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.deleteLastEntry(workoutType)
-            WorkoutWidget().updateAll(context)
-            kotlinx.coroutines.withContext(Dispatchers.Main) {
-                onComplete()
-            }
-        }
     }
 }

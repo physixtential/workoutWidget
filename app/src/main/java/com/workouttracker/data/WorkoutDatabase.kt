@@ -21,5 +21,8 @@ abstract class WorkoutDatabase : RoomDatabase() {
                     "workout_tracker.db"
                 ).build().also { instance = it }
             }
+
+        /** Closes the file. Only the tests need this. */
+        fun forget() = synchronized(this) { instance?.close(); instance = null }
     }
 }
